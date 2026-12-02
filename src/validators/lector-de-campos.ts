@@ -8,6 +8,9 @@
 import { ErrorDeValidacion } from '../errors/errores';
 import { leerHoraLocal } from '../utils/fechas';
 
+/** Mayor valor que cabe en una columna INTEGER de PostgreSQL (32 bits con signo). */
+export const ENTERO_MAXIMO_BD = 2_147_483_647;
+
 interface OpcionesTexto {
   max: number;
   min?: number;
@@ -28,13 +31,16 @@ export class LectorDeCampos {
 
   texto(campo: string, { max, min = 1, opcional = false, recortar = true }: OpcionesTexto): string | undefined {
     const valor = this.cuerpo[campo];
-    if (valor === undefined || valor === null || valor === '') {
+    if (valor !== undefined && valor !== null && typeof valor !== 'string') {
+      return this.rechazar(`${campo} debe ser texto`);
+    }
+
+    // Un texto con solo espacios cuenta como vacío.
+    const texto = typeof valor === 'string' ? (recortar ? valor.trim() : valor) : '';
+    if (texto === '') {
       if (!opcional) this.errores.push(`${campo} es obligatorio`);
       return undefined;
     }
-    if (typeof valor !== 'string') return this.rechazar(`${campo} debe ser texto`);
-
-    const texto = recortar ? valor.trim() : valor;
     if (texto.length < min) return this.rechazar(`${campo} debe tener al menos ${min} caracteres`);
     if (texto.length > max) return this.rechazar(`${campo} no puede pasar de ${max} caracteres`);
     return texto;
@@ -47,6 +53,9 @@ export class LectorDeCampos {
     }
     if (!Number.isInteger(valor) || (valor as number) <= 0) {
       return this.rechazar(`${campo} debe ser un número entero positivo`);
+    }
+    if ((valor as number) > ENTERO_MAXIMO_BD) {
+      return this.rechazar(`${campo} no puede ser mayor que ${ENTERO_MAXIMO_BD}`);
     }
     return valor as number;
   }

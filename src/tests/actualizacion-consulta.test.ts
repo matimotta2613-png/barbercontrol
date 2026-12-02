@@ -90,3 +90,10 @@ test('agenda: valida la fecha de la URL', () => {
   assert.equal(validarFechaDeAgenda('2026-10-15'), '2026-10-15');
   assert.throws(() => validarFechaDeAgenda('mañana'), ErrorDeValidacion);
 });
+
+test('consulta: los ids de la URL no pueden pasar del máximo de la BD', () => {
+  assert.equal(validarFiltrosDeCitas({ idBarbero: '2147483647' }).idBarbero, 2147483647);
+  assert.deepEqual(detallesDelError(() => validarFiltrosDeCitas({ idBarbero: '2147483648' })), [
+    'idBarbero no puede ser mayor que 2147483647',
+  ]);
+});
