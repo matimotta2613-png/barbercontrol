@@ -7,6 +7,7 @@
  */
 import { ErrorDeValidacion } from '../errors/errores';
 import { leerFechaLocal } from '../utils/fechas';
+import { ENTERO_MAXIMO_BD } from './lector-de-campos';
 
 export const POR_PAGINA_PREDETERMINADO = 20;
 export const POR_PAGINA_MAXIMO = 100;
@@ -42,6 +43,11 @@ export function validarFiltrosDeCitas(query: Record<string, unknown>): FiltrosCi
     if (valor === undefined) return undefined;
     if (!/^\d+$/.test(valor) || Number(valor) < min) {
       errores.push(`${campo} debe ser un número entero mayor o igual a ${min}`);
+      return undefined;
+    }
+    // Mismo tope que en el cuerpo de las peticiones: debe caber en la columna INTEGER.
+    if (Number(valor) > ENTERO_MAXIMO_BD) {
+      errores.push(`${campo} no puede ser mayor que ${ENTERO_MAXIMO_BD}`);
       return undefined;
     }
     return Number(valor);
