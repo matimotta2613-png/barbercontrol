@@ -21,8 +21,19 @@ export function manejarErrores(error: unknown, _req: Request, res: Response, _ne
     });
     return;
   }
-  if ((error as { type?: string })?.type === 'entity.parse.failed') {
+  const tipoError = (error as { type?: string })?.type;
+  if (tipoError === 'entity.parse.failed') {
     res.status(400).json({ error: { codigo: 'JSON_INVALIDO', mensaje: 'El cuerpo no es un JSON válido', detalles: [] } });
+    return;
+  }
+  if (tipoError === 'entity.too.large') {
+    res.status(413).json({
+      error: {
+        codigo: 'CUERPO_DEMASIADO_GRANDE',
+        mensaje: 'El cuerpo de la petición supera el límite permitido de 100 KB',
+        detalles: [],
+      },
+    });
     return;
   }
   console.error('[Error no controlado]', error);
