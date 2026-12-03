@@ -65,6 +65,8 @@ jobs:
       PGUSER: postgres
       PGPASSWORD: postgres
       PGDATABASE: barbercontrol
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/barbercontrol?schema=public
+      ZONA_HORARIA: America/Chihuahua
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
@@ -74,3 +76,22 @@ jobs:
 
       - name: Probar las reglas de actualización y consulta (Sprint 2)
         run: psql -v ON_ERROR_STOP=1 -f db/pruebas_bd.sql
+
+      - name: Instalar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Instalar dependencias y generar el cliente Prisma
+        run: |
+          npm install --no-audit --no-fund
+          npx prisma generate
+
+      - name: Pruebas de sistema funcionales contra PostgreSQL (Actividad 14.1)
+        run: npm run test:sistema:bd
+
+      - name: Prueba de rendimiento RNF-01 (30 usuarios simultáneos)
+        run: |
+          npm run dev > servidor.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/api/status && break; sleep 1; done
+          npm run prueba:rendimiento
