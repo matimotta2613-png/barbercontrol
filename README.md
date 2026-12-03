@@ -1,4 +1,4 @@
-# BarberControl v1.2 — Sprint 2 (Actividad 12.1)
+# BarberControl v1.4 — Sprint 2 + pruebas de sistema (Actividad 14.1)
 
 ![CI](https://github.com/USUARIO/barbercontrol/actions/workflows/ci.yml/badge.svg)
 
@@ -21,7 +21,8 @@ npm install
 cp .env.example .env          # edita DATABASE_URL con tu usuario, contraseña y puerto
 psql -d barbercontrol -f barbercontrol.sql   # solo la primera vez (tablas y datos de ejemplo)
 npx prisma generate
-npm test                      # 29 pruebas unitarias (no requieren BD)
+npm test                      # suite unitaria + pruebas de sistema HTTP (no requieren BD)
+npm run test:sistema:bd       # pruebas de sistema funcionales con la BD (Actividad 14.1)
 npm run test:bd               # 8 pruebas de integración en PostgreSQL (usa PGDATABASE/PGUSER...)
 npm run dev                   # servidor en http://localhost:3000
 ```
@@ -33,7 +34,7 @@ npm run dev                   # servidor en http://localhost:3000
 | Job | Qué valida |
 |---|---|
 | `calidad` | `prisma validate` · `prisma generate` · `tsc --noEmit` (TypeScript strict) · `npm test` |
-| `base-de-datos` | Levanta `postgres:16`, ejecuta `barbercontrol.sql` y `db/pruebas_bd.sql` |
+| `base-de-datos` | Levanta `postgres:16`, ejecuta `barbercontrol.sql`, `db/pruebas_bd.sql`, las pruebas de sistema (`npm run test:sistema:bd`) y la prueba de rendimiento RNF-01 |
 
 ## Endpoints
 
@@ -100,6 +101,18 @@ Ciclo de vida: `Pendiente → En Atención → Finalizada` o `Pendiente → Canc
 
 > Mientras no exista inicio de sesión (HU-05, Sprint 3), quien realiza la acción viaja como `idUsuario` en el cuerpo.
 
+## Pruebas de sistema (Actividad 14.1)
+
+| Comando | Casos | Necesita |
+|---|---|---|
+| `npm run test:sistema` | PS-V01..V06 (validación) y PS-NF02..NF04 (seguridad básica) | Nada |
+| `npm run test:sistema:bd` | PS-F01..F17: funcionales de punta a punta, RF-01 a RF-05 y CU-01 | PostgreSQL con `barbercontrol.sql` y `DATABASE_URL` |
+| `npm run prueba:rendimiento` | PS-NF01: RNF-01, 30 usuarios simultáneos, ninguna respuesta > 1.5 s | Lo anterior y el servidor encendido (`npm run dev`) |
+
+Detalle, forma de ejecución y defectos registrados: [`docs/ACTIVIDAD14_PRUEBAS_SISTEMA.md`](docs/ACTIVIDAD14_PRUEBAS_SISTEMA.md).
+
+La API aplica un límite de 100 KB al cuerpo JSON (413 si se excede), responde 404 en JSON para rutas desconocidas y no envía `X-Powered-By`. Mientras no exista inicio de sesión (HU-05), `idUsuario` en el cuerpo no es una identidad segura (defecto D-14-01).
+
 ## Arquitectura (MVC por capas)
 
 ```
@@ -117,7 +130,11 @@ src/
 ├── repositories/                     Único lugar con consultas a la BD (Prisma)
 ├── constants/catalogos.ts            Ids fijos de rol y estado
 ├── errors/  middlewares/  utils/  types/
-└── tests/                            Pruebas unitarias (node:test)
+└── tests/                            Pruebas unitarias y de sistema HTTP (node:test)
 db/pruebas_bd.sql                     Pruebas de integración en PostgreSQL
+
+src/tests/sistema-http.test.ts        Pruebas de sistema HTTP sin BD (validación y seguridad)
+src/tests/sistema-bd.test.ts          Pruebas de sistema funcionales con PostgreSQL
+src/scripts/prueba-rendimiento.ts     Prueba de rendimiento RNF-01
 .github/workflows/ci.yml              Pipeline de integración continua
 ```

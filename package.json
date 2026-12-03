@@ -1,7 +1,7 @@
 {
   "name": "barbercontrol-app",
-  "version": "1.3.0",
-  "description": "BarberControl v1.3 - Sistema web de citas para BarberControl Studio (pruebas unitarias de caja negra)",
+  "version": "1.4.0",
+  "description": "BarberControl v1.4 - pruebas unitarias y de sistema (funcionales y de rendimiento)",
   "private": true,
   "main": "dist/server.js",
   "scripts": {
@@ -12,10 +12,13 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
-    "test": "tsx --test src/tests/validadores.test.ts src/tests/disponibilidad.test.ts src/tests/fechas.test.ts src/tests/permisos-cita.test.ts src/tests/actualizacion-consulta.test.ts src/tests/unitarias/cabe-en-algun-tramo.test.ts src/tests/unitarias/validar-nueva-cita.test.ts",
+    "test": "tsx --test src/tests/validadores.test.ts src/tests/disponibilidad.test.ts src/tests/fechas.test.ts src/tests/permisos-cita.test.ts src/tests/actualizacion-consulta.test.ts src/tests/unitarias/cabe-en-algun-tramo.test.ts src/tests/unitarias/validar-nueva-cita.test.ts src/tests/sistema-http.test.ts",
     "test:unitarias": "tsx --test --test-reporter=spec src/tests/unitarias/cabe-en-algun-tramo.test.ts src/tests/unitarias/validar-nueva-cita.test.ts",
     "typecheck": "tsc --noEmit",
-    "test:bd": "psql -v ON_ERROR_STOP=1 -f db/pruebas_bd.sql"
+    "test:bd": "psql -v ON_ERROR_STOP=1 -f db/pruebas_bd.sql",
+    "test:sistema": "tsx --test --test-reporter=spec src/tests/sistema-http.test.ts",
+    "test:sistema:bd": "tsx --test --test-reporter=spec src/tests/sistema-bd.test.ts",
+    "prueba:rendimiento": "tsx src/scripts/prueba-rendimiento.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.16.0",
